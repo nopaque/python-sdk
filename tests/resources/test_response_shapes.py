@@ -391,3 +391,131 @@ def test_token_usage_summary_accepts_field_names():
     assert u.usage is not None
     assert u.usage.ivr_analysis_tokens == 5
     assert u.usage.total_tokens == 12
+
+
+# ---- evals ------------------------------------------------------------------
+# Fixtures built from api packages/functions/evals/handlers.ts,
+# testing/eval-runs.ts and evals/verdict.ts (nopaque/api main, 28 November 2026).
+
+
+def test_eval_create_parses_the_real_response(httpx_mock: HTTPXMock):
+    body = fixture("eval_create")
+    httpx_mock.add_response(
+        url=f"{BASE}/testing/evals", method="POST", status_code=201, json=body
+    )
+    c = client()
+    r = c.evals.create(
+        name=body["name"], phone_number=body["phoneNumber"], voice_id=body["voiceId"], turns=[]
+    )
+    assert r.id == body["id"]
+    assert r.workspace_id == body["workspaceId"]
+    assert r.voice_settings == {"speed": 1.1}
+    assert r.background_noise == "cafe"
+    assert r.ready is False
+    assert r.turns[0].clip is not None
+    assert r.turns[0].clip.duration_secs == 2.4
+    assert r.turns[0].assertions is not None
+    assert r.turns[0].assertions.max_response_latency_ms == 3000
+    assert r.turns[1].clip is None
+    assert r.turns[1].clip_error is not None
+    assert r.turns[1].clip_error.code == "TTS_MONTHLY_LIMIT_REACHED"
+    assert r.turns[1].assertions is not None
+    assert r.turns[1].assertions.max_dead_air_secs == 2.5
+    assert r.final_gate is not None and r.final_gate.expected == body["finalGate"]["expected"]
+    assert [(f.turn_id, f.index) for f in r.failed_turns] == [("t-0002", 1)]
+    assert r.created_by == "user-0001"
+    c.close()
+
+
+def test_eval_list_parses_the_real_response(httpx_mock: HTTPXMock):
+    body = fixture("eval_list")
+    httpx_mock.add_response(url=f"{BASE}/testing/evals", json=body)
+    c = client()
+    r = c.evals.list()
+    assert r.count == 2
+    assert [e.id for e in r.evals] == ["eval-0001", "eval-0002"]
+    assert r.evals[0].carrier_route_id == "route-0001"
+    assert r.evals[1].carrier_route_id is None
+    assert r.evals[1].background_noise is None
+    assert [e.has_final_gate for e in r.evals] == [True, False]
+    assert r.evals[0].turn_count == 2
+    c.close()
+
+
+def test_eval_get_parses_the_real_response(httpx_mock: HTTPXMock):
+    body = fixture("eval_get")
+    httpx_mock.add_response(url=f"{BASE}/testing/evals/eval-0001", json=body)
+    c = client()
+    r = c.evals.get("eval-0001")
+    assert r.ready is True
+    assert r.version == 2
+    assert r.carrier_route_id == "route-0001"
+    assert all(t.clip is not None and t.clip_error is None for t in r.turns)
+    assert r.turns[1].gate.threshold == 85
+    c.close()
+
+
+def test_eval_run_start_parses_the_real_response(httpx_mock: HTTPXMock):
+    body = fixture("eval_run_start")
+    httpx_mock.add_response(
+        url=f"{BASE}/testing/evals/eval-0001/runs", method="POST", status_code=202, json=body
+    )
+    c = client()
+    r = c.evals.run("eval-0001")
+    assert r.message == "Eval run started"
+    assert r.run.eval_id == "eval-0001"
+    assert r.run.eval_version == 2
+    assert r.run.verdict.result == "PENDING"
+    assert r.run.verdict.judge is not None and r.run.verdict.judge.state == "PENDING"
+    assert r.run.verdict.judge.reason is None
+    assert r.run.carrier is not None and r.run.carrier.route_id == "route-0001"
+    assert r.run.completed_at is None
+    assert r.run.total_steps == 3
+    c.close()
+
+
+def test_eval_runs_list_parses_the_real_response(httpx_mock: HTTPXMock):
+    body = fixture("eval_runs_list")
+    httpx_mock.add_response(url=f"{BASE}/testing/evals/eval-0001/runs", json=body)
+    c = client()
+    page = c.evals.list_runs_page("eval-0001")
+    assert page.next_token == body["nextCursor"]
+    assert [r.status for r in page.items] == ["pending", "completed"]
+    done = page.items[1]
+    assert done.outcome == "FAIL"
+    assert done.verdict.result == "FAIL"
+    assert done.verdict.judge is None
+    check = done.verdict.failed_checks[0]
+    assert check.kind == "reply_latency"
+    assert check.reason == "over_limit"
+    assert check.turn_id == "t-0001"
+    assert check.limit_ms == 3000 and check.measured_ms == 4210
+    assert check.passed is False
+    c.close()
+
+
+def test_eval_run_detail_parses_the_real_response(httpx_mock: HTTPXMock):
+    body = fixture("eval_run_detail")
+    httpx_mock.add_response(url=f"{BASE}/testing/evals/eval-0001/runs/run-0002", json=body)
+    c = client()
+    r = c.evals.get_run("eval-0001", "run-0002")
+    assert r.audio_id == "aud-rec-0001"
+    assert r.call_metadata == {"durationSecs": 150}
+    assert r.verdict.judge is not None
+    assert r.verdict.judge.state == "SKIPPED"
+    assert r.verdict.judge.skipped_reason == "gate_missed"
+    final_check = r.verdict.failed_checks[0]
+    assert final_check.kind == "gate" and final_check.turn_id is None
+    assert final_check.turn_index == len(r.turns)
+    t0, t1 = r.turns
+    assert t0.gate.outcome == "PASS" and t0.gate.similarity == 98
+    assert t0.timing is not None
+    assert t0.timing.reply_latency_ms == 1200
+    assert t0.timing.dead_air_ms is None
+    assert t0.timing.closed_by == "gate"
+    assert t0.checks.reply_latency is not None and t0.checks.reply_latency.passed is True
+    assert t0.checks.dead_air is None
+    assert t1.checks.dead_air is not None and t1.checks.dead_air.limit_ms == 2500
+    assert r.final_gate.outcome == "FAIL"
+    assert r.final_gate.heard == "Goodbye."
+    c.close()

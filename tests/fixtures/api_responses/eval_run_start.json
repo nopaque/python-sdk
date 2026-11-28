@@ -1,0 +1,26 @@
+{
+  "message": "Eval run started",
+  "run": {
+    "id": "run-0001",
+    "evalId": "eval-0001",
+    "evalName": "Balance enquiry",
+    "evalVersion": 2,
+    "runType": "eval",
+    "status": "pending",
+    "verdict": {
+      "result": "PENDING",
+      "failedChecks": [],
+      "judge": {
+        "state": "PENDING",
+        "reason": null
+      },
+      "checkedAt": "2026-11-28T11:00:00.000Z"
+    },
+    "startedAt": "2026-11-28T11:00:00.000Z",
+    "carrier": {
+      "integrationId": "int-0001",
+      "routeId": "route-0001"
+    },
+    "totalSteps": 3
+  }
+}

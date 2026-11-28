@@ -1,0 +1,31 @@
+{
+  "evals": [
+    {
+      "id": "eval-0001",
+      "name": "Balance enquiry",
+      "phoneNumber": "+447700900000",
+      "carrierRouteId": "route-0001",
+      "voiceId": "voice-0001",
+      "backgroundNoise": "cafe",
+      "turnCount": 2,
+      "ready": true,
+      "hasFinalGate": true,
+      "version": 2,
+      "createdAt": "2026-11-28T10:00:00.000Z",
+      "updatedAt": "2026-11-28T10:05:00.000Z"
+    },
+    {
+      "id": "eval-0002",
+      "name": "Opening hours",
+      "phoneNumber": "+447700900001",
+      "voiceId": "voice-0002",
+      "turnCount": 1,
+      "ready": false,
+      "hasFinalGate": false,
+      "version": 1,
+      "createdAt": "2026-11-27T09:00:00.000Z",
+      "updatedAt": "2026-11-27T09:00:00.000Z"
+    }
+  ],
+  "count": 2
+}
