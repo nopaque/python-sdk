@@ -31,7 +31,7 @@ When the API adds an endpoint, the change is usually three files: a model in `sr
 
 ## Commands
 
-This project uses [hatch](https://hatch.pypa.io/). Every command below is the one CI actually runs (`.github/workflows/ci.yml`).
+This project uses [hatch](https://hatch.pypa.io/). Every command below is one the factory gate runs (nopaque/factory, `factory/checks/python-sdk.sh`; the pull-request workflow `ci.yml` was removed on 28 November 2026).
 
 ```bash
 pip install hatch build     # one-time setup
@@ -43,7 +43,7 @@ hatch run format            # ruff format src/nopaque tests
 python -m build             # build distributions
 ```
 
-CI runs `lint`, `type`, `test` and `build` on Python 3.9, 3.10, 3.11 and 3.12. **Run at least `hatch run lint && hatch run type && hatch run test` before opening a PR.**
+The gate runs `lint`, `type`, `test` and `build` on Python 3.9, 3.10, 3.11 and 3.12. **Run at least `hatch run lint && hatch run type && hatch run test` before opening a PR.**
 
 ### Integration tests place real API calls
 
