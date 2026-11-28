@@ -6,6 +6,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `client.evals` (sync and async) for the eval routes now on the API-key
+  gateway: `list()`, `create()`, `get()`, `update()` (a full replacement,
+  conditional on `version`), `delete()`, `run()`, `list_runs()` /
+  `list_runs_page()` (following `nextCursor`), `get_run()` and
+  `wait_for_run()`, which polls until `verdict.result` is not `PENDING`.
+  The workspace needs the `evals` feature; otherwise every method raises
+  `PermissionError` with `code == "FEATURE_NOT_ENABLED"`. Saving generates
+  speech against the monthly character limit and `run()` places a real,
+  billed call, so `create()`, `update()` and `run()` are never retried
+  automatically.
+- Models for evals and their runs, exported from `nopaque`: `Eval`,
+  `EvalSaveResult`, `EvalSummary`, `EvalList`, `DeleteEvalResult`,
+  `StartEvalRunResult`, `EvalRunSummary`, `EvalRunDetail`, `EvalVerdict`,
+  `EvalCheck`, `EvalJudgeView` and their parts, with `Literal` aliases for
+  the closed sets (`EvalVerdictResult`, `EvalClipErrorCode` and others).
+- `examples/evals.py`.
+
 ## [0.16.0] - 2026-11-16
 
 ### Changed

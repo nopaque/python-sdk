@@ -24,6 +24,7 @@ from .resources.digital_testing import (
     DigitalTestingResource,
 )
 from .resources.enrichment import AsyncEnrichmentResource, EnrichmentResource
+from .resources.evals import AsyncEvalsResource, EvalsResource
 from .resources.load_testing import AsyncLoadTestingResource, LoadTestingResource
 from .resources.mapping import AsyncMappingResource, MappingResource
 from .resources.mission_test_configs import (
@@ -74,6 +75,7 @@ class Nopaque:
         self.enrichment = EnrichmentResource(self._transport)
         self.mission_tests = MissionTestsResource(self._transport)
         self.mission_test_configs = MissionTestConfigsResource(self._transport)
+        self.evals = EvalsResource(self._transport)
         self.compliance = ComplianceResource(self._transport)
         self.digital_testing = DigitalTestingResource(self._transport)
         self.digital_test_configs = DigitalTestConfigsResource(self._transport)
@@ -126,6 +128,7 @@ class AsyncNopaque:
         self.enrichment = AsyncEnrichmentResource(self._transport)
         self.mission_tests = AsyncMissionTestsResource(self._transport)
         self.mission_test_configs = AsyncMissionTestConfigsResource(self._transport)
+        self.evals = AsyncEvalsResource(self._transport)
         self.compliance = AsyncComplianceResource(self._transport)
         self.digital_testing = AsyncDigitalTestingResource(self._transport)
         self.digital_test_configs = AsyncDigitalTestConfigsResource(self._transport)

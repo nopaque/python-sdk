@@ -1,0 +1,56 @@
+{
+  "runs": [
+    {
+      "id": "run-0001",
+      "evalId": "eval-0001",
+      "evalName": "Balance enquiry",
+      "evalVersion": 2,
+      "runType": "eval",
+      "status": "pending",
+      "verdict": {
+        "result": "PENDING",
+        "failedChecks": [],
+        "judge": {
+          "state": "PENDING",
+          "reason": null
+        },
+        "checkedAt": "2026-11-28T11:00:00.000Z"
+      },
+      "startedAt": "2026-11-28T11:00:00.000Z",
+      "carrier": {
+        "integrationId": "int-0001",
+        "routeId": "route-0001"
+      },
+      "totalSteps": 3
+    },
+    {
+      "id": "run-0000",
+      "evalId": "eval-0001",
+      "evalName": "Balance enquiry",
+      "evalVersion": 1,
+      "runType": "eval",
+      "status": "completed",
+      "outcome": "FAIL",
+      "verdict": {
+        "result": "FAIL",
+        "failedChecks": [
+          {
+            "kind": "reply_latency",
+            "turnIndex": 0,
+            "turnId": "t-0001",
+            "passed": false,
+            "reason": "over_limit",
+            "limitMs": 3000,
+            "measuredMs": 4210
+          }
+        ],
+        "judge": null,
+        "checkedAt": "2026-11-27T12:03:00.000Z"
+      },
+      "startedAt": "2026-11-27T12:00:00.000Z",
+      "completedAt": "2026-11-27T12:02:40.000Z",
+      "totalSteps": 3
+    }
+  ],
+  "nextCursor": "eyJwayI6InJ1bi0wMDAwIn0"
+}

@@ -236,6 +236,55 @@ from nopaque import TranscriptionLanguage
 preferred: TranscriptionLanguage = "en-GB"
 ```
 
+## Evals
+
+An eval is a scripted voice test: caller turns spoken from clips generated
+when the eval is saved, each played once the agent says the turn's expected
+phrase (its gate), then checked turn by turn. `client.evals` (and the same on
+`AsyncNopaque`) has `list`, `create`, `get`, `update`, `delete`, `run`,
+`list_runs`, `list_runs_page`, `get_run` and `wait_for_run`.
+
+The workspace needs the `evals` feature: while it is off, every method raises
+`PermissionError` with `code == "FEATURE_NOT_ENABLED"`.
+
+- **Saving generates speech** (`create`, `update`), which counts against the
+  monthly character limit. A clip that fails leaves the eval saved with
+  `ready=False` and lists it in `failed_turns`; saving again retries only those.
+- **`run` places a real, billed phone call.** `create`, `update` and `run` are
+  never retried automatically.
+- `turns` and `final_gate` are plain dicts in the API's camelCase JSON shape,
+  sent as given. A gate's `threshold` defaults to 90 and `timeout` to 30 s.
+- `update` replaces the whole eval (PUT): pass the `version` you read, and send
+  back a turn's `id` to keep its clip. A stale version raises `ConflictError`
+  with `code == "VERSION_CONFLICT"`.
+- A run is settled when `verdict.result` is not `PENDING`; `wait_for_run` polls
+  until then. The status alone is not enough, as the judge can still be
+  pending after the call completes.
+
+```python
+saved = client.evals.create(
+    name="Balance enquiry",
+    phone_number="+447700900000",
+    voice_id=voices.default_voice_id,
+    turns=[
+        {
+            "gate": {"expected": "Welcome to Example Bank, how can I help?"},
+            "say": "I'd like to check my balance, please.",
+            "assertions": {"maxResponseLatencyMs": 3000},
+        },
+        {"gate": {"expected": "Can I take your account number?"}, "say": "123456"},
+    ],
+    final_gate={"expected": "Is there anything else I can help with?"},
+)
+started = client.evals.run(saved.id)                  # places a call
+run = client.evals.wait_for_run(saved.id, started.run.id)
+print(run.verdict.result)                              # PASS, FAIL, ERROR or NOT_JUDGED
+if run.verdict.failed_checks:
+    print(run.verdict.failed_checks[0])
+```
+
+A full script is in `examples/evals.py`.
+
 ## Bring your own carrier
 
 Invite-only. A workspace can dial its tests through its own SIP trunk (a

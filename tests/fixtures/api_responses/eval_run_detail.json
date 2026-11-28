@@ -1,0 +1,110 @@
+{
+  "id": "run-0002",
+  "evalId": "eval-0001",
+  "evalName": "Balance enquiry",
+  "evalVersion": 2,
+  "runType": "eval",
+  "status": "completed",
+  "outcome": "PASS",
+  "verdict": {
+    "result": "FAIL",
+    "failedChecks": [
+      {
+        "kind": "gate",
+        "turnIndex": 2,
+        "turnId": null,
+        "passed": false,
+        "reason": "not_heard",
+        "expected": "Is there anything else?",
+        "heard": "Goodbye.",
+        "similarity": 41,
+        "threshold": 90
+      }
+    ],
+    "judge": {
+      "state": "SKIPPED",
+      "reason": null,
+      "skippedReason": "gate_missed"
+    },
+    "checkedAt": "2026-11-28T11:03:00.000Z"
+  },
+  "startedAt": "2026-11-28T11:00:00.000Z",
+  "completedAt": "2026-11-28T11:02:30.000Z",
+  "totalSteps": 3,
+  "audioId": "aud-rec-0001",
+  "callMetadata": {
+    "durationSecs": 150
+  },
+  "turns": [
+    {
+      "index": 0,
+      "turnId": "t-0001",
+      "say": "I'd like to check my balance.",
+      "gate": {
+        "expected": "Welcome to Example Bank, how can I help?",
+        "threshold": 90,
+        "timeout": 30,
+        "outcome": "PASS",
+        "heard": "Welcome to Example Bank, how can I help?",
+        "similarity": 98
+      },
+      "assertions": {
+        "maxResponseLatencyMs": 3000
+      },
+      "timing": {
+        "replyLatencyMs": 1200,
+        "deadAirMs": null,
+        "deadAirStartMs": null,
+        "windowMs": 8000,
+        "closedBy": "gate",
+        "clipEndSource": "clip"
+      },
+      "checks": {
+        "replyLatency": {
+          "limitMs": 3000,
+          "passed": true,
+          "measuredMs": 1200
+        }
+      }
+    },
+    {
+      "index": 1,
+      "turnId": "t-0002",
+      "say": "It's one two three four five six.",
+      "gate": {
+        "expected": "Can I take your account number?",
+        "threshold": 85,
+        "timeout": 20,
+        "outcome": "PASS",
+        "heard": "Can I take your account number please?",
+        "similarity": 93
+      },
+      "assertions": {
+        "maxDeadAirSecs": 2.5
+      },
+      "timing": {
+        "replyLatencyMs": 900,
+        "deadAirMs": 1100,
+        "deadAirStartMs": 4000,
+        "windowMs": 9000,
+        "closedBy": "gate",
+        "clipEndSource": "clip"
+      },
+      "checks": {
+        "deadAir": {
+          "limitMs": 2500,
+          "passed": true,
+          "measuredMs": 1100
+        }
+      }
+    }
+  ],
+  "finalGate": {
+    "expected": "Is there anything else?",
+    "threshold": 90,
+    "timeout": 30,
+    "outcome": "FAIL",
+    "heard": "Goodbye.",
+    "similarity": 41
+  }
+}

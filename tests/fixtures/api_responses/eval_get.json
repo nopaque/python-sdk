@@ -1,0 +1,60 @@
+{
+  "id": "eval-0001",
+  "workspaceId": "ws-0001",
+  "name": "Balance enquiry",
+  "phoneNumber": "+447700900000",
+  "voiceId": "voice-0001",
+  "voiceSettings": {
+    "speed": 1.1
+  },
+  "backgroundNoise": "cafe",
+  "rubric": "The agent must read the balance back.",
+  "turns": [
+    {
+      "id": "t-0001",
+      "gate": {
+        "expected": "Welcome to Example Bank, how can I help?",
+        "threshold": 90,
+        "timeout": 30
+      },
+      "say": "I'd like to check my balance.",
+      "assertions": {
+        "maxResponseLatencyMs": 3000
+      },
+      "clip": {
+        "audioId": "aud-0001",
+        "hash": "3f1c9a",
+        "durationSecs": 2.4
+      }
+    },
+    {
+      "id": "t-0002",
+      "gate": {
+        "expected": "Can I take your account number?",
+        "threshold": 85,
+        "timeout": 20
+      },
+      "say": "It's one two three four five six.",
+      "assertions": {
+        "maxDeadAirSecs": 2.5
+      },
+      "clip": {
+        "audioId": "aud-0002",
+        "hash": "8be2d0",
+        "durationSecs": 3.1
+      }
+    }
+  ],
+  "finalGate": {
+    "expected": "Is there anything else?",
+    "threshold": 90,
+    "timeout": 30
+  },
+  "ready": true,
+  "version": 2,
+  "createdAt": "2026-11-28T10:00:00.000Z",
+  "updatedAt": "2026-11-28T10:05:00.000Z",
+  "createdBy": "user-0001",
+  "updatedBy": "user-0001",
+  "carrierRouteId": "route-0001"
+}
