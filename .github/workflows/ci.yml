@@ -25,12 +25,12 @@ jobs:
           python-version: ${{ matrix.python-version }}
           cache: pip
       - name: Install hatch and build
-        run: pip install hatch build
+        run: pip install hatch build ${{ matrix.python-version == '3.9' && '"virtualenv<21"' || '' }}
       - name: Lint
-        run: hatch run lint
+        run: hatch run +py=${{ matrix.python-version }} lint
       - name: Type check
-        run: hatch run type
+        run: hatch run +py=${{ matrix.python-version }} type
       - name: Test
-        run: hatch run test
+        run: hatch run +py=${{ matrix.python-version }} test
       - name: Build distributions
         run: python -m build
